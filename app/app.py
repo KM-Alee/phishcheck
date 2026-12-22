@@ -37,6 +37,14 @@ def api_metrics():
     return jsonify(metrics_summary)
 
 
+RED_FLAG_LABELS = {
+    'having_IP_Address': 'IP address host',
+    'having_At_Symbol': '@ symbol',
+    'double_slash_redirecting': 'extra // redirect',
+    'HTTPS_token': 'HTTPS token in domain',
+}
+
+
 def signal_status(col, val):
     if col == 'URL_Length':
         return 'safe' if val == -1 else ('warn' if val == 0 else 'risk')
@@ -69,13 +77,13 @@ def api_scan():
 
     if is_phish:
         verdict = 'phishing'
-        verdict_label = 'phishing blocked'
+        verdict_label = 'Phishing blocked'
     elif prob >= thr * 0.72:
         verdict = 'suspicious'
-        verdict_label = 'caution: borderline'
+        verdict_label = 'Caution: borderline'
     else:
         verdict = 'legit'
-        verdict_label = 'legitimate site'
+        verdict_label = 'Legitimate site'
 
     contribs = explain_prediction(sub, row)
     signals = []
@@ -92,21 +100,13 @@ def api_scan():
 
     signals.sort(key=lambda s: abs(s['impact']), reverse=True)
 
-    red_flags = []
-    if info['features'].get('having_IP_Address') == -1:
-        red_flags.append('ip address host')
-    if info['features'].get('having_At_Symbol') == -1:
-        red_flags.append('@ symbol')
-    if info['features'].get('double_slash_redirecting') == -1:
-        red_flags.append('extra // redirect')
-    if info['features'].get('HTTPS_token') == -1:
-        red_flags.append('https token in domain')
+    red_flags = [label for key, label in RED_FLAG_LABELS.items() if info['features'].get(key) == -1]
 
     note = info['note']
     if red_flags and verdict == 'legit':
         verdict = 'suspicious'
-        verdict_label = 'caution: suspicious url tricks'
-        flag_txt = 'url tricks flagged: ' + ', '.join(red_flags)
+        verdict_label = 'Caution: suspicious URL tricks'
+        flag_txt = 'URL tricks flagged: ' + ', '.join(red_flags)
         note = f'{note} · {flag_txt}' if note else flag_txt
 
     return jsonify({

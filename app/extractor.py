@@ -14,73 +14,52 @@ SHORTENERS = {
     'rb.gy', 'tiny.cc', 'lnkd.in', 'db.tt', 'qr.ae', 'bl.ink',
 }
 
-TRUSTED_CA_KEYWORDS = (
-    'digicert', 'let\'s encrypt', 'lets encrypt', 'sectigo', 'comodo',
-    'globalsign', 'godaddy', 'google trust', 'amazon', 'cloudflare',
-    'entrust', 'geotrust', 'thawte', 'verisign', 'identrust', 'zerossl',
-    'ssl.com', 'buypass', 'microsoft', 'apple', 'fastly', 'usertrust', 'isrg',
-)
-
 STD_PORTS = {80, 443, None}
 MAX_HTML_BYTES = 512 * 1024
 REQ_TIMEOUT = 4.5
 HEADERS = {'User-Agent': 'Mozilla/5.0 (compatible; phishing-scanner/1.0)'}
 
-URL_10_COLS = [
-    'having_IP_Address', 'URL_Length', 'Shortining_Service',
-    'having_At_Symbol', 'double_slash_redirecting', 'Prefix_Suffix',
-    'having_Sub_Domain', 'port', 'HTTPS_token', 'SSLfinal_State',
-]
-
-DOM_11_COLS = [
-    'Favicon', 'Request_URL', 'URL_of_Anchor', 'Links_in_tags',
-    'SFH', 'Submitting_to_email', 'Redirect', 'on_mouseover',
-    'RightClick', 'popUpWidnow', 'Iframe',
-]
-
-LIVE_21_COLS = URL_10_COLS + DOM_11_COLS
-
 FEATURE_LABELS = {
-    'having_IP_Address': 'ip address as host',
-    'URL_Length': 'url length',
-    'Shortining_Service': 'url shortener',
-    'having_At_Symbol': '@ symbol in url',
-    'double_slash_redirecting': 'extra // redirect',
-    'Prefix_Suffix': 'hyphen in domain',
-    'having_Sub_Domain': 'subdomain depth',
-    'port': 'non-standard port',
-    'HTTPS_token': 'https token in domain',
-    'SSLfinal_State': 'ssl / tls state',
-    'Favicon': 'favicon domain',
-    'Request_URL': 'external media objects',
-    'URL_of_Anchor': 'anchor link targets',
-    'Links_in_tags': 'meta/script/link domain',
-    'SFH': 'form action handler',
-    'Submitting_to_email': 'mailto form submit',
-    'Redirect': 'redirect hops',
-    'on_mouseover': 'status bar rewrite',
-    'RightClick': 'right-click disabled',
-    'popUpWidnow': 'prompt/popup script',
-    'Iframe': 'hidden/inline iframe',
+    'having_IP_Address': 'IP address as host',
+    'URL_Length': 'URL length',
+    'Shortining_Service': 'URL shortener',
+    'having_At_Symbol': '@ symbol in URL',
+    'double_slash_redirecting': 'Extra // redirect',
+    'Prefix_Suffix': 'Hyphen in domain',
+    'having_Sub_Domain': 'Subdomain depth',
+    'port': 'Non-standard port',
+    'HTTPS_token': 'HTTPS token in domain',
+    'SSLfinal_State': 'SSL / TLS state',
+    'Favicon': 'Favicon domain',
+    'Request_URL': 'External media objects',
+    'URL_of_Anchor': 'Anchor link targets',
+    'Links_in_tags': 'Meta/script/link domain',
+    'SFH': 'Form action handler',
+    'Submitting_to_email': 'Mailto form submit',
+    'Redirect': 'Redirect hops',
+    'on_mouseover': 'Status bar rewrite',
+    'RightClick': 'Right-click disabled',
+    'popUpWidnow': 'Prompt/popup script',
+    'Iframe': 'Hidden/inline iframe',
 }
 
 
 def normalize_url(raw):
     text = (raw or '').strip()
     if not text:
-        raise ValueError('enter a url to scan')
+        raise ValueError('Enter a URL to scan.')
     if any(ch.isspace() for ch in text):
-        raise ValueError('invalid url: remove spaces')
+        raise ValueError('Invalid URL: remove spaces.')
     if '://' not in text:
         text = 'https://' + text
     parsed = urlparse(text)
     host = (parsed.hostname or '').strip()
     if parsed.scheme not in ('http', 'https') or not host:
-        raise ValueError('invalid url: use http:// or https://')
+        raise ValueError('Invalid URL: use http:// or https://.')
     if not _is_ip(host) and host.lower() != 'localhost' and '.' not in host:
-        raise ValueError('invalid url: enter a full domain like example.com')
+        raise ValueError('Invalid URL: enter a full domain like example.com.')
     if not re.fullmatch(r'[a-zA-Z0-9.\-:\[\]]+', parsed.netloc.split('@')[-1]):
-        raise ValueError('invalid characters in host name')
+        raise ValueError('Invalid characters in host name.')
     return text, parsed
 
 
@@ -142,20 +121,15 @@ def check_ssl(host, port=443):
         with socket.create_connection((host, port), timeout=3.0) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ssock:
                 cert = ssock.getpeercert()
-                issuer_parts = []
-                for item in cert.get('issuer', ()):
-                    for k, v in item:
-                        if k in ('organizationName', 'commonName'):
-                            issuer_parts.append(v)
-                issuer_str = ' '.join(issuer_parts)
-                trusted = any(kw in issuer_str.lower() for kw in TRUSTED_CA_KEYWORDS)
-                if trusted:
-                    return 1, f'valid trusted tls ({issuer_str[:38]})'
-                return 1, f'valid tls ({issuer_str[:38] or "os-trusted ca"})'
+                issuer = ' '.join(
+                    v for item in cert.get('issuer', ()) for k, v in item
+                    if k in ('organizationName', 'commonName')
+                )
+                return 1, f'Valid TLS ({issuer[:38] or "OS-trusted CA"})'
     except ssl.SSLCertVerificationError as exc:
-        return 0, f'unverified tls cert ({str(exc)[:48]})'
+        return 0, f'Unverified TLS cert ({str(exc)[:48]})'
     except Exception:
-        return 0, 'https declared (tls check unavailable)'
+        return 0, 'HTTPS declared (TLS check unavailable)'
 
 
 def extract_url_features(url, parsed, check_live_tls=True):
@@ -191,12 +165,12 @@ def extract_url_features(url, parsed, check_live_tls=True):
 
     if parsed.scheme != 'https':
         ssl_val = -1
-        ssl_note = 'no https (plain http)'
+        ssl_note = 'No HTTPS (plain HTTP)'
     elif check_live_tls and not _is_private_host(host):
         ssl_val, ssl_note = check_ssl(host, port or 443)
     else:
         ssl_val = 1
-        ssl_note = 'https declared (live tls check skipped)'
+        ssl_note = 'HTTPS declared (live TLS check skipped)'
 
     feats = {
         'having_IP_Address': -1 if is_ip else 1,
@@ -212,15 +186,15 @@ def extract_url_features(url, parsed, check_live_tls=True):
     }
 
     details = {
-        'having_IP_Address': f'host is {"an ip address" if is_ip else "a domain name"}',
+        'having_IP_Address': f'Host is {"an IP address" if is_ip else "a domain name"}',
         'URL_Length': f'{url_len} characters',
-        'Shortining_Service': f'{"known shortener: " + reg_dom if shortened else "not a shortener"}',
-        'having_At_Symbol': 'contains @ symbol' if has_at else 'none',
-        'double_slash_redirecting': 'extra // in path' if has_extra_ds else 'none',
-        'Prefix_Suffix': f'hyphen in "{domain_only}"' if has_hyphen else 'no hyphen in domain',
+        'Shortining_Service': f'{"Known shortener: " + reg_dom if shortened else "Not a shortener"}',
+        'having_At_Symbol': 'Contains @ symbol' if has_at else 'None',
+        'double_slash_redirecting': 'Extra // in path' if has_extra_ds else 'None',
+        'Prefix_Suffix': f'Hyphen in "{domain_only}"' if has_hyphen else 'No hyphen in domain',
         'having_Sub_Domain': f'{sub_count} subdomain level{"s" if sub_count != 1 else ""}' + (f' ({sub})' if sub_parts else ''),
-        'port': f'non-standard port ({port})' if bad_port else 'default port',
-        'HTTPS_token': '"https" inside domain name' if https_in_domain else 'none',
+        'port': f'Non-standard port ({port})' if bad_port else 'Default port',
+        'HTTPS_token': '"https" inside domain name' if https_in_domain else 'None',
         'SSLfinal_State': ssl_note,
     }
     return feats, details
@@ -230,7 +204,7 @@ def fetch_html(url):
     parsed = urlparse(url)
     host = parsed.hostname or ''
     if _is_private_host(host):
-        return None, 'blocked private or local host for safety'
+        return None, 'Blocked private or local host for safety'
 
     resp = None
     try:
@@ -240,10 +214,10 @@ def fetch_html(url):
         )
         final_host = urlparse(resp.url).hostname or ''
         if _is_private_host(final_host):
-            return None, 'redirected to private host (blocked)'
+            return None, 'Redirected to private host (blocked)'
         ctype = resp.headers.get('content-type', '').lower()
         if 'html' not in ctype and 'text' not in ctype:
-            return None, f'non-html response ({ctype[:32] or "unknown"})'
+            return None, f'Non-HTML response ({ctype[:32] or "unknown"})'
         chunks = []
         total = 0
         for chunk in resp.iter_content(chunk_size=16384):
@@ -259,11 +233,11 @@ def fetch_html(url):
             'status': resp.status_code,
         }, None
     except requests.exceptions.SSLError:
-        return None, 'ssl handshake failed while fetching page'
+        return None, 'SSL handshake failed'
     except requests.exceptions.Timeout:
-        return None, 'host timed out'
+        return None, 'Host timed out'
     except requests.exceptions.RequestException:
-        return None, 'host unreachable or refused connection'
+        return None, 'Host unreachable or refused connection'
     finally:
         if resp is not None:
             resp.close()
@@ -279,7 +253,7 @@ def extract_dom_features(page_info):
     feats = {}
     details = {}
 
-    # favicon
+    # Favicon.
     icons = [
         lnk.get('href', '') for lnk in soup.find_all('link', href=True)
         if 'icon' in ' '.join(lnk.get('rel', [])).lower()
@@ -292,7 +266,7 @@ def extract_dom_features(page_info):
         feats['Favicon'] = -1 if ext_icon else 1
         details['Favicon'] = 'loaded from external domain' if ext_icon else 'same domain or inline'
 
-    # request_url (img/video/audio/source)
+    # Request_URL (img/video/audio/source).
     media_urls = []
     for tag in soup.find_all(['img', 'video', 'audio', 'source']):
         src = tag.get('src')
@@ -307,7 +281,7 @@ def extract_dom_features(page_info):
         feats['Request_URL'] = _ratio_score(ratio, 0.22, 0.61)
         details['Request_URL'] = f'{ext_count}/{len(media_urls)} ({ratio:.0%}) external'
 
-    # url_of_anchor
+    # URL_of_Anchor.
     anchors = soup.find_all('a')
     if not anchors:
         feats['URL_of_Anchor'] = 0
@@ -324,7 +298,7 @@ def extract_dom_features(page_info):
         feats['URL_of_Anchor'] = _ratio_score(ratio, 0.31, 0.67)
         details['URL_of_Anchor'] = f'{bad}/{len(anchors)} ({ratio:.0%}) external or empty'
 
-    # links_in_tags
+    # Links_in_tags.
     tag_urls = []
     for tag in soup.find_all('link', href=True):
         tag_urls.append(urljoin(final_url, tag['href']))
@@ -339,7 +313,7 @@ def extract_dom_features(page_info):
         feats['Links_in_tags'] = _ratio_score(ratio, 0.17, 0.81)
         details['Links_in_tags'] = f'{ext_t}/{len(tag_urls)} ({ratio:.0%}) external'
 
-    # sfh (server form handler)
+    # SFH (server form handler).
     forms = soup.find_all('form')
     if not forms:
         feats['SFH'] = 1
@@ -360,32 +334,32 @@ def extract_dom_features(page_info):
         feats['SFH'] = sfh_val
         details['SFH'] = sfh_note
 
-    # submitting_to_email
+    # Submitting_to_email.
     has_mailto = any('mailto:' in (f.get('action') or '').lower() for f in forms)
     feats['Submitting_to_email'] = -1 if has_mailto else 1
     details['Submitting_to_email'] = 'form uses mailto:' if has_mailto else 'none'
 
-    # redirect hops (uci arff encodes Redirect as 0 = <=1 hop, 1 = >=2 hops)
+    # Redirect hops (UCI ARFF encodes 0 = <=1 hop, 1 = >=2 hops).
     feats['Redirect'] = 0 if redirects <= 1 else 1
     details['Redirect'] = f'{redirects} redirect hop{"s" if redirects != 1 else ""}'
 
     html_low = html.lower()
-    # on_mouseover status bar rewrite
+    # Status bar rewrite on hover.
     has_mo = bool(re.search(r'onmouseover\s*=.*window\.status', html_low))
     feats['on_mouseover'] = -1 if has_mo else 1
     details['on_mouseover'] = 'rewrites status bar on hover' if has_mo else 'none'
 
-    # right click disabled
+    # Right-click disabled.
     has_rc = bool(re.search(r'event\.button\s*==\s*2|oncontextmenu\s*=\s*["\']return false', html_low))
     feats['RightClick'] = -1 if has_rc else 1
     details['RightClick'] = 'blocks context menu' if has_rc else 'allowed'
 
-    # popup window / prompt
+    # Popup / prompt dialog.
     has_popup = bool(re.search(r'\bprompt\s*\(', html_low))
     feats['popUpWidnow'] = -1 if has_popup else 1
     details['popUpWidnow'] = 'contains prompt() dialog' if has_popup else 'none'
 
-    # iframe
+    # Iframe check.
     iframes = soup.find_all('iframe')
     suspicious_iframe = any(
         'display:none' in (i.get('style') or '').replace(' ', '').lower()
@@ -423,17 +397,17 @@ def inspect_url(raw_url, mode='auto'):
             used_model = 'live_21'
             final_url = page_info['final_url']
             page_status = page_info['status']
-            # if we followed an http -> https redirect to a valid host, reflect final url ssl state
+            # Reflect final SSL state after HTTP -> HTTPS redirect.
             fp = urlparse(final_url)
             if fp.scheme == 'https' and parsed.scheme != 'https':
                 feats['SSLfinal_State'] = 1
-                details['SSLfinal_State'] = 'redirected to https'
+                details['SSLfinal_State'] = 'Redirected to HTTPS'
         else:
-            note = f'url-only fallback ({err})'
+            note = f'URL-only fallback ({err})'
     elif mode == 'fast':
-        note = 'fast mode: url structure + tls check only'
+        note = 'Fast mode: URL structure + TLS check only'
     else:
-        note = 'offline mode: pure url structure only'
+        note = 'Offline mode: URL structure only'
 
     return {
         'url': url,

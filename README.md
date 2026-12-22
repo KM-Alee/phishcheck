@@ -1,36 +1,41 @@
-# phishcheck
+# PhishCheck
 
-khawaja muhammad ali & mehboob ul qadri
+By Khawaja Muhammad Ali & Mehboob ul Qadri.
 
-phishing url detector built on the uci phishing websites dataset (11,055 urls, 30 features).
-compares logistic regression, random forest, svm (rbf), and mlp in a notebook, then wraps the best observable-feature models into a small local flask app.
+A phishing URL detector built on the UCI Phishing Websites dataset (11,055 URLs, 30 features). Compares Logistic Regression, Random Forest, SVM (RBF), and MLP in a notebook, then wraps the best observable-feature models into a local Flask scanner.
 
-## results (5-fold cv, full 30 features)
-| model | acc | f1 | roc-auc |
+## Results (5-fold CV, full 30 features)
+
+| Model | Accuracy | F1 | ROC-AUC |
 |---|---:|---:|---:|
-| random forest | 0.9695 | 0.9654 | 0.9945 |
-| mlp | 0.9573 | 0.9518 | 0.9926 |
-| svm (rbf) | 0.9547 | 0.9483 | 0.9888 |
-| logistic regression | 0.9282 | 0.9180 | 0.9787 |
+| Random Forest | 0.9695 | 0.9654 | 0.9945 |
+| MLP | 0.9573 | 0.9518 | 0.9926 |
+| SVM (RBF) | 0.9547 | 0.9483 | 0.9888 |
+| Logistic Regression | 0.9282 | 0.9180 | 0.9787 |
 
-- dedup check (5,849 unique rows, random forest): acc `0.9485`, f1 `0.9499`, auc `0.9888`
-- threshold tuning (random forest, test set, `0.50` -> `0.28`): recall `0.9673` -> `0.9786`, false negatives `32` -> `21`
-- app subsets (no dead alexa/pagerank features):
-  - `live_21` (url + tls + html/dom): cv f1 `0.9427`, test recall `0.9531` @ thr `0.30`
-  - `url_10` (url + tls fallback): cv f1 `0.8889`, test recall `0.9327` @ thr `0.23`
+- Dedup check (5,849 unique rows, Random Forest): 0.9485 accuracy, 0.9499 F1, 0.9888 AUC.
+- Threshold tuning on Random Forest (test set, 0.50 to 0.28): recall went from 0.9673 to 0.9786, cutting missed phishing from 32 to 21.
+- Deployable subsets (no dead Alexa or PageRank lookups):
+  - `live_21` (URL, TLS, DOM): 0.9427 CV F1, 0.9531 test recall at 0.30.
+  - `url_10` (URL and TLS fallback): 0.8889 CV F1, 0.9327 test recall at 0.23.
 
-## layout
-- `phishing_detection.ipynb`: eda, cv comparison, plots, threshold tuning, duplicate check, subset models
-- `premise.md`: short project premise
-- `data/phishing.csv`: uci phishing dataset
-- `models/`: compressed `phishing_models.joblib` and `metrics.json`
-- `app/`: flask scanner (`app.py`, `extractor.py`, templates, static assets)
+## Structure
 
-## run locally
+- `phishing_detection.ipynb`: EDA, CV comparison, plots, threshold tuning, duplicate check, and saved models.
+- `premise.md`: Short project premise.
+- `report/`: Typst source, vector figures, and compiled PDF report (`phishcheck_report.pdf`).
+- `phishcheck_demo.mp4`: Narrated walkthrough and live app demo video.
+- `data/phishing.csv`: UCI Phishing Websites dataset.
+- `models/`: Compressed `phishing_models.joblib` and `metrics.json`.
+- `app/`: Flask scanner (`app.py`, `extractor.py`, templates, static files).
+
+## Run locally
+
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 
 .venv/bin/python app/app.py
 ```
-open `http://127.0.0.1:5050`
+
+Open `http://127.0.0.1:5050`.

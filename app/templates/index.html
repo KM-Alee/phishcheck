@@ -3,28 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>phishcheck - url phishing detector</title>
+  <title>PhishCheck - URL Phishing Detector</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="dot"></span>
-        <span class="brand-name">phishcheck</span>
-        <span class="brand-sub">uci ml classifier</span>
+        <span class="brand-name">PhishCheck</span>
+        <span class="brand-sub">UCI ML Classifier</span>
       </div>
       <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="scanner">scanner</button>
-        <button class="tab" data-tab="benchmarks">benchmarks</button>
+        <button class="tab active" data-tab="scanner">Scanner</button>
+        <button class="tab" data-tab="benchmarks">Benchmarks</button>
       </nav>
     </header>
 
     <main id="tab-scanner" class="panel active">
       <section class="hero">
-        <h1>check if a url looks like phishing</h1>
+        <h1>Check if a URL looks like phishing</h1>
         <p class="muted">
-          extracts real url, tls, and dom signals and scores them with a random forest trained on 11,055 labeled sites.
+          Scores URL, TLS, and DOM signals with a Random Forest trained on 11,055 labeled sites.
         </p>
 
         <form id="scan-form" class="scan-box" autocomplete="off">
@@ -32,20 +31,20 @@
             <input
               id="url-input"
               type="text"
-              placeholder="paste a url, e.g. http://bank-verify-login.xyz/auth?id=99"
+              placeholder="Paste a URL, e.g. http://bank-verify-login.xyz/auth?id=99"
               spellcheck="false"
             />
-            <button id="scan-btn" type="submit">scan</button>
+            <button id="scan-btn" type="submit">Scan</button>
           </div>
 
           <div class="scan-options">
             <div class="mode-group" role="group" aria-label="scan mode">
-              <button type="button" class="mode-pill active" data-mode="auto">auto (live + fallback)</button>
-              <button type="button" class="mode-pill" data-mode="fast">fast (url + tls)</button>
-              <button type="button" class="mode-pill" data-mode="offline">offline (url only)</button>
+              <button type="button" class="mode-pill active" data-mode="auto">Auto (live + fallback)</button>
+              <button type="button" class="mode-pill" data-mode="fast">Fast (URL + TLS)</button>
+              <button type="button" class="mode-pill" data-mode="offline">Offline (URL only)</button>
             </div>
             <div class="samples">
-              <span class="samples-label">try:</span>
+              <span class="samples-label">Try:</span>
               <button type="button" class="sample-btn" data-url="http://bank-verify-login.xyz/auth?id=99">bank-verify-login.xyz</button>
               <button type="button" class="sample-btn" data-url="https://mybank.com/login">mybank.com/login</button>
               <button type="button" class="sample-btn" data-url="https://github.com">github.com</button>
@@ -67,18 +66,18 @@
             </div>
             <div class="score-block">
               <div id="prob-value" class="prob-value mono"></div>
-              <div class="prob-caption">phishing risk</div>
+              <div class="prob-caption">Phishing risk</div>
             </div>
           </div>
 
           <div class="meter-wrap">
             <div class="meter-track">
               <div id="meter-fill" class="meter-fill"></div>
-              <div id="meter-thr" class="meter-thr" title="tuned recall-priority threshold"></div>
+              <div id="meter-thr" class="meter-thr" title="Tuned recall-priority threshold"></div>
             </div>
             <div class="meter-labels mono">
               <span>0% safe</span>
-              <span id="thr-label">threshold</span>
+              <span id="thr-label">Threshold</span>
               <span>100% phishing</span>
             </div>
           </div>
@@ -93,24 +92,24 @@
 
         <div class="signals-card">
           <div class="card-head">
-            <h3>extracted signals</h3>
+            <h3>Extracted signals</h3>
             <div class="legend">
-              <span class="leg"><i class="sw safe"></i>safe</span>
-              <span class="leg"><i class="sw warn"></i>neutral</span>
-              <span class="leg"><i class="sw risk"></i>risky</span>
+              <span class="leg"><i class="sw safe"></i>Safe</span>
+              <span class="leg"><i class="sw warn"></i>Neutral</span>
+              <span class="leg"><i class="sw risk"></i>Risky</span>
             </div>
           </div>
           <div id="signals-list" class="signals-list"></div>
           <p class="footnote">
-            signal impact direction comes from a companion logistic regression trained on the exact same feature subset.
+            Impact direction comes from a companion Logistic Regression on the same features.
           </p>
         </div>
       </section>
 
       <section id="history-section" class="history-section hidden">
         <div class="card-head">
-          <h3>recent scans</h3>
-          <button id="clear-history" class="link-btn" type="button">clear</button>
+          <h3>Recent scans</h3>
+          <button id="clear-history" class="link-btn" type="button">Clear</button>
         </div>
         <div id="history-list" class="history-list"></div>
       </section>
@@ -118,29 +117,28 @@
 
     <main id="tab-benchmarks" class="panel">
       <section class="bench-intro">
-        <h2>model evaluation</h2>
+        <h2>Model evaluation</h2>
         <p class="muted">
-          trained in <code>phishing_detection.ipynb</code> on the uci phishing websites dataset.
-          live scans only use observable features; legacy fields like alexa rank and pagerank are dropped instead of faked.
+          Trained in <code>phishing_detection.ipynb</code> on the UCI dataset. Legacy fields like Alexa rank and PageRank are dropped instead of faked.
         </p>
         <div id="stats-row" class="stats-row"></div>
       </section>
 
       <section class="table-card">
         <div class="card-head">
-          <h3>full 30 features (5-fold stratified cv)</h3>
+          <h3>Full 30 features (5-fold stratified CV)</h3>
           <span id="full-winner" class="chip mono"></span>
         </div>
         <div class="table-scroll">
           <table id="cv-full-table">
             <thead>
               <tr>
-                <th>model</th>
-                <th>accuracy</th>
-                <th>precision</th>
-                <th>recall</th>
-                <th>f1</th>
-                <th>roc-auc</th>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>ROC-AUC</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -151,17 +149,17 @@
       <section class="two-col">
         <div class="table-card">
           <div class="card-head">
-            <h3>deduplicated check (5-fold cv)</h3>
-            <span class="chip">no duplicate leakage</span>
+            <h3>Deduplicated check (5-fold CV)</h3>
+            <span class="chip">No repeat leakage</span>
           </div>
           <div class="table-scroll">
             <table id="dedup-table">
               <thead>
                 <tr>
-                  <th>model</th>
-                  <th>acc</th>
-                  <th>f1</th>
-                  <th>auc</th>
+                  <th>Model</th>
+                  <th>Acc</th>
+                  <th>F1</th>
+                  <th>AUC</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -171,7 +169,7 @@
 
         <div class="table-card">
           <div class="card-head">
-            <h3>deployable subsets (test set @ tuned threshold)</h3>
+            <h3>Deployable subsets (test @ tuned threshold)</h3>
           </div>
           <div id="subset-cards" class="subset-cards"></div>
         </div>
@@ -179,15 +177,15 @@
 
       <section class="table-card">
         <div class="card-head">
-          <h3>top feature importances (random forest, full 30)</h3>
+          <h3>Top feature importances (Random Forest, full 30)</h3>
         </div>
         <div id="imp-bars" class="imp-bars"></div>
       </section>
     </main>
 
     <footer class="footer">
-      <span>khawaja muhammad ali &middot; mehboob ul qadri</span>
-      <span>phase 1 notebook &rarr; phase 2 local scanner</span>
+      <span>Khawaja Muhammad Ali &middot; Mehboob ul Qadri</span>
+      <span>Notebook &rarr; Local Flask Scanner</span>
     </footer>
   </div>
 

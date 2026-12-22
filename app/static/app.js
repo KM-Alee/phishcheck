@@ -49,13 +49,13 @@ async function runScan(url) {
   const btn = el('scan-btn');
   errBox.classList.add('hidden');
   if (!url.trim()) {
-    errBox.textContent = 'enter a url to scan';
+    errBox.textContent = 'Enter a URL to scan.';
     errBox.classList.remove('hidden');
     return;
   }
 
   btn.disabled = true;
-  btn.textContent = 'scanning...';
+  btn.textContent = 'Scanning...';
 
   try {
     const res = await fetch('/api/scan', {
@@ -65,16 +65,16 @@ async function runScan(url) {
     });
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.error || 'scan failed');
+      throw new Error(data.error || 'Scan failed.');
     }
     renderResult(data);
     saveHistory(data);
   } catch (err) {
-    errBox.textContent = err.message || 'could not reach scanner backend';
+    errBox.textContent = err.message || 'Could not reach scanner backend.';
     errBox.classList.remove('hidden');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'scan';
+    btn.textContent = 'Scan';
   }
 }
 
@@ -84,9 +84,9 @@ function renderResult(d) {
   card.className = `verdict-card ${d.verdict}`;
 
   const tagMap = {
-    phishing: 'class 1 • threat',
-    suspicious: 'class 0 • close to threshold',
-    legit: 'class 0 • verified safe pattern',
+    phishing: 'Class 1 · Threat',
+    suspicious: 'Class 0 · Close to threshold',
+    legit: 'Class 0 · Safe pattern',
   };
   el('verdict-tag').textContent = tagMap[d.verdict] || d.verdict;
   el('verdict-title').textContent = d.verdict_label;
@@ -97,7 +97,7 @@ function renderResult(d) {
   el('prob-value').textContent = `${pct.toFixed(1)}%`;
   el('meter-fill').style.width = `${Math.max(2, Math.min(100, pct))}%`;
   el('meter-thr').style.left = `calc(${thrPct}% - 1px)`;
-  el('thr-label').textContent = `threshold ${thrPct}%`;
+  el('thr-label').textContent = `Threshold ${thrPct}%`;
 
   el('meta-model').textContent = `${d.model_name} (${d.model_used})`;
   el('meta-features').textContent = `${d.feature_count} signals`;
@@ -125,11 +125,11 @@ function renderResult(d) {
     const item = mk('div', 'signal-item');
     const top = mk('div', 'signal-top');
     top.appendChild(mk('span', 'signal-label', s.label));
-    top.appendChild(mk('span', `signal-badge ${cls}`, cls === 'safe' ? 'safe' : cls === 'warn' ? 'neutral' : 'risky'));
+    top.appendChild(mk('span', `signal-badge ${cls}`, cls === 'safe' ? 'Safe' : cls === 'warn' ? 'Neutral' : 'Risky'));
     item.appendChild(top);
     item.appendChild(mk('div', 'signal-detail', s.detail));
     const dir = s.impact >= 0 ? 'toward phishing' : 'toward legit';
-    item.appendChild(mk('div', 'signal-impact', `impact ${s.impact >= 0 ? '+' : ''}${s.impact.toFixed(2)} (${dir})`));
+    item.appendChild(mk('div', 'signal-impact', `Impact ${s.impact >= 0 ? '+' : ''}${s.impact.toFixed(2)} (${dir})`));
     list.appendChild(item);
   });
 }
@@ -189,10 +189,10 @@ async function loadMetrics() {
   const statsRow = el('stats-row');
   statsRow.replaceChildren();
   [
-    [ds.rows.toLocaleString(), 'total uci rows'],
-    [ds.unique_rows.toLocaleString(), 'unique rows (dedup)'],
-    [ds.duplicates.toLocaleString(), 'duplicate rows found'],
-    [ds.features, 'original features'],
+    [ds.rows.toLocaleString(), 'Total UCI rows'],
+    [ds.unique_rows.toLocaleString(), 'Unique rows (dedup)'],
+    [ds.duplicates.toLocaleString(), 'Duplicate rows found'],
+    [ds.features, 'Original features'],
   ].forEach(([val, lbl]) => {
     const tile = mk('div', 'stat-tile');
     tile.appendChild(mk('div', 'stat-val', String(val)));
@@ -200,7 +200,7 @@ async function loadMetrics() {
     statsRow.appendChild(tile);
   });
 
-  el('full-winner').textContent = `winner: ${m.full_30.winner}`;
+  el('full-winner').textContent = `Winner: ${m.full_30.winner}`;
   const fullBody = document.querySelector('#cv-full-table tbody');
   fullBody.replaceChildren();
   m.full_30.cv_table.forEach((r, idx) => {
