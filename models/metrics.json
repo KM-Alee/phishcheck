@@ -1,0 +1,313 @@
+{
+  "dataset_stats": {
+    "rows": 11055,
+    "unique_rows": 5849,
+    "duplicates": 5206,
+    "features": 30,
+    "legit_count": 6157,
+    "phishing_count": 4898
+  },
+  "full_30": {
+    "features": [
+      "having_IP_Address",
+      "URL_Length",
+      "Shortining_Service",
+      "having_At_Symbol",
+      "double_slash_redirecting",
+      "Prefix_Suffix",
+      "having_Sub_Domain",
+      "SSLfinal_State",
+      "Domain_registeration_length",
+      "Favicon",
+      "port",
+      "HTTPS_token",
+      "Request_URL",
+      "URL_of_Anchor",
+      "Links_in_tags",
+      "SFH",
+      "Submitting_to_email",
+      "Abnormal_URL",
+      "Redirect",
+      "on_mouseover",
+      "RightClick",
+      "popUpWidnow",
+      "Iframe",
+      "age_of_domain",
+      "DNSRecord",
+      "web_traffic",
+      "Page_Rank",
+      "Google_Index",
+      "Links_pointing_to_page",
+      "Statistical_report"
+    ],
+    "threshold": 0.28,
+    "winner": "random forest",
+    "cv_table": [
+      {
+        "model": "random forest",
+        "accuracy": 0.969470698224065,
+        "precision": 0.9699019280858694,
+        "recall": 0.96094723329945,
+        "f1": 0.965383901031905,
+        "roc_auc": 0.9945274792759824
+      },
+      {
+        "model": "mlp",
+        "accuracy": 0.9572597704559931,
+        "precision": 0.95236656667426,
+        "recall": 0.9512487945369719,
+        "f1": 0.9517664421820848,
+        "roc_auc": 0.9926129597814596
+      },
+      {
+        "model": "svm (rbf)",
+        "accuracy": 0.9546584720769206,
+        "precision": 0.9574236468791109,
+        "recall": 0.9395095394479631,
+        "f1": 0.9483387393171526,
+        "roc_auc": 0.9887853437074696
+      },
+      {
+        "model": "logistic regression",
+        "accuracy": 0.9282000977109547,
+        "precision": 0.9294266019654973,
+        "recall": 0.9068411655850079,
+        "f1": 0.9179689733345124,
+        "roc_auc": 0.9787161883121653
+      }
+    ],
+    "test_table": [
+      {
+        "model": "random forest",
+        "accuracy": 0.9769335142469471,
+        "precision": 0.9803516028955532,
+        "recall": 0.9673469387755103,
+        "f1": 0.9738058551617874,
+        "roc_auc": 0.9966515525787895,
+        "fn": 32,
+        "fp": 19
+      },
+      {
+        "model": "mlp",
+        "accuracy": 0.9642695612844867,
+        "precision": 0.9639546858908342,
+        "recall": 0.9551020408163265,
+        "f1": 0.9595079446437724,
+        "roc_auc": 0.9943127372801274,
+        "fn": 44,
+        "fp": 35
+      },
+      {
+        "model": "svm (rbf)",
+        "accuracy": 0.9638172772501131,
+        "precision": 0.9658385093167702,
+        "recall": 0.9520408163265306,
+        "f1": 0.9588900308324769,
+        "roc_auc": 0.991512624546163,
+        "fn": 47,
+        "fp": 33
+      },
+      {
+        "model": "logistic regression",
+        "accuracy": 0.9280868385345997,
+        "precision": 0.9343915343915344,
+        "recall": 0.9010204081632653,
+        "f1": 0.9174025974025974,
+        "roc_auc": 0.9785034566222915,
+        "fn": 97,
+        "fp": 62
+      }
+    ],
+    "dedup_cv_table": [
+      {
+        "model": "random forest",
+        "accuracy": 0.9485383811132314,
+        "precision": 0.9554357777605397,
+        "recall": 0.9443516413517402,
+        "f1": 0.9498520326603639,
+        "roc_auc": 0.9887570480346571
+      },
+      {
+        "model": "svm (rbf)",
+        "accuracy": 0.9468281020376829,
+        "precision": 0.9469204245135867,
+        "recall": 0.9503157501674847,
+        "f1": 0.9485855942473933,
+        "roc_auc": 0.9862174096250159
+      },
+      {
+        "model": "mlp",
+        "accuracy": 0.9268269322161536,
+        "precision": 0.9309737176432918,
+        "recall": 0.9271336474361085,
+        "f1": 0.9289893613268727,
+        "roc_auc": 0.9812834050482537
+      },
+      {
+        "model": "logistic regression",
+        "accuracy": 0.9189622220759945,
+        "precision": 0.9260492684047937,
+        "recall": 0.9162021020724194,
+        "f1": 0.9210816546256149,
+        "roc_auc": 0.975787908482921
+      }
+    ],
+    "test_tuned": {
+      "threshold": 0.28,
+      "accuracy": 0.9692,
+      "precision": 0.9533,
+      "recall": 0.9786,
+      "f1": 0.9658,
+      "roc_auc": 0.9967,
+      "fn": 21,
+      "fp": 47
+    },
+    "top_importances": {
+      "SSLfinal_State": 0.3211,
+      "URL_of_Anchor": 0.2568,
+      "web_traffic": 0.0712,
+      "having_Sub_Domain": 0.0614,
+      "Links_in_tags": 0.0424,
+      "Prefix_Suffix": 0.0409,
+      "SFH": 0.0201,
+      "Request_URL": 0.0189,
+      "Links_pointing_to_page": 0.0188,
+      "Domain_registeration_length": 0.017
+    }
+  },
+  "live_21": {
+    "metrics": {
+      "winner": "random forest",
+      "threshold": 0.3,
+      "accuracy": 0.9335,
+      "precision": 0.9024,
+      "recall": 0.9531,
+      "f1": 0.927,
+      "roc_auc": 0.9882,
+      "dedup_cv_accuracy": 0.9386,
+      "dedup_cv_f1": 0.9401,
+      "dedup_cv_roc_auc": 0.9832,
+      "fn": 46,
+      "fp": 101
+    },
+    "features": [
+      "having_IP_Address",
+      "URL_Length",
+      "Shortining_Service",
+      "having_At_Symbol",
+      "double_slash_redirecting",
+      "Prefix_Suffix",
+      "having_Sub_Domain",
+      "port",
+      "HTTPS_token",
+      "SSLfinal_State",
+      "Favicon",
+      "Request_URL",
+      "URL_of_Anchor",
+      "Links_in_tags",
+      "SFH",
+      "Submitting_to_email",
+      "Redirect",
+      "on_mouseover",
+      "RightClick",
+      "popUpWidnow",
+      "Iframe"
+    ],
+    "cv_table": [
+      {
+        "model": "random forest",
+        "accuracy": 0.9497967126146888,
+        "precision": 0.9539399305588236,
+        "recall": 0.9318512654103787,
+        "f1": 0.9426799872165658,
+        "roc_auc": 0.9892527328668187
+      },
+      {
+        "model": "svm (rbf)",
+        "accuracy": 0.9374716395233138,
+        "precision": 0.9495513354510112,
+        "recall": 0.9070926838168217,
+        "f1": 0.927809737936433,
+        "roc_auc": 0.9811415035629494
+      },
+      {
+        "model": "mlp",
+        "accuracy": 0.934306201064589,
+        "precision": 0.9320616673542776,
+        "recall": 0.9188332421091042,
+        "f1": 0.9252263725560612,
+        "roc_auc": 0.9829127976517062
+      },
+      {
+        "model": "logistic regression",
+        "accuracy": 0.9237908269365057,
+        "precision": 0.9309784658428486,
+        "recall": 0.894333346365366,
+        "f1": 0.9122341962234808,
+        "roc_auc": 0.9734391369748417
+      }
+    ]
+  },
+  "url_10": {
+    "metrics": {
+      "winner": "random forest",
+      "threshold": 0.23,
+      "accuracy": 0.8666,
+      "precision": 0.7997,
+      "recall": 0.9327,
+      "f1": 0.861,
+      "roc_auc": 0.958,
+      "dedup_cv_accuracy": 0.8931,
+      "dedup_cv_f1": 0.8939,
+      "dedup_cv_roc_auc": 0.9509,
+      "fn": 66,
+      "fp": 229
+    },
+    "features": [
+      "having_IP_Address",
+      "URL_Length",
+      "Shortining_Service",
+      "having_At_Symbol",
+      "double_slash_redirecting",
+      "Prefix_Suffix",
+      "having_Sub_Domain",
+      "port",
+      "HTTPS_token",
+      "SSLfinal_State"
+    ],
+    "cv_table": [
+      {
+        "model": "random forest",
+        "accuracy": 0.9035499515282044,
+        "precision": 0.9073423901727944,
+        "recall": 0.8713581984517944,
+        "f1": 0.8888936472783977,
+        "roc_auc": 0.956548035862401
+      },
+      {
+        "model": "svm (rbf)",
+        "accuracy": 0.9019670084844826,
+        "precision": 0.9073459056882959,
+        "recall": 0.86727721740037,
+        "f1": 0.8868389287562076,
+        "roc_auc": 0.931472097196506
+      },
+      {
+        "model": "mlp",
+        "accuracy": 0.8995927218128197,
+        "precision": 0.9055378684278621,
+        "recall": 0.8637074178330335,
+        "f1": 0.8840042875714242,
+        "roc_auc": 0.9460518762257693
+      },
+      {
+        "model": "logistic regression",
+        "accuracy": 0.8930348971349205,
+        "precision": 0.908353420762136,
+        "recall": 0.8437970782182604,
+        "f1": 0.8748308622725208,
+        "roc_auc": 0.9292434486240065
+      }
+    ]
+  }
+}

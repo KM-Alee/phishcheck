@@ -1,0 +1,14 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+joblib
+flask
+requests
+beautifulsoup4
+scipy
+tldextract
+nbformat
+nbconvert
+ipykernel
